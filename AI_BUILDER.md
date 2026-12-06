@@ -3,6 +3,16 @@
 File menu > **AI Builder** > paste JSON > **Build**. Output opens as a new project (Free format, box UV, one auto-painted texture).
 Pasting a normal `.bbmodel` JSON also works.
 
+## Dialog (mobile friendly)
+
+- **Paste**: reads the clipboard into the box. If the browser blocks clipboard access, long-press the box and choose Paste.
+- **Paste & Build**: paste and build in one tap.
+- **Clear**: empties the box. The last text is restored when the dialog is opened again.
+- **Check**: validates without building. The status area below the box also updates live while you type.
+- **Copy Problems for AI**: copies every error/warning as a ready-made message. Paste it to your AI so it fixes its own JSON.
+- **Copy AI Prompt**: copies the spec + rules as a prompt. Paste it into your AI chat first, then describe the model.
+- The dialog does not close when you tap outside it, so a pasted spec is never lost by accident.
+
 ## Spec
 
 ```json
@@ -56,3 +66,17 @@ Pasting a normal `.bbmodel` JSON also works.
   - Add `"cube": "name", "face": "north|south|east|west|up|down"` to any op to use coordinates relative to that cube face.
 - Animation channels per bone: `rotation` (degrees), `position` (units), `scale` (multiplier or `[x,y,z]`). Keyframe: `{time, value, interp}` where `interp` is `linear` (default), `catmullrom`, `step`, `bezier`. `loop`: `true`/`"loop"`, `"once"`, `"hold"`.
 - Bone names in animations must match bone names in `bones`.
+
+## Input tolerance
+
+The pasted text may contain chatter around the JSON, a ```json code fence, `//` or `/* */` comments, trailing commas, smart or single quotes, unquoted keys or missing commas; all of that is repaired automatically (a note tells what was repaired). If the AI output was cut off, the incomplete last part is dropped and the brackets are closed (with a note). Real syntax errors are reported with line and column.
+
+Also accepted: a top-level array of cubes, a wrapper key around the real spec (`{"model": {...}}`), `groups`/`parts` instead of `bones`, `elements` instead of `cubes`, Bedrock style cubes (`origin` + `size`), face names `front`/`back`/`top`/`bottom` (= north/south/up/down), `rgb()` colors and CSS color names.
+
+## Accuracy notes
+
+- Box UV matches Blockbench exactly: cube sizes are **floored** (`3.9` counts as `3`), inflate is ignored, and mirrored cubes swap the east/west texture areas. Use integer sizes.
+- Cubes with `from` larger than `to` are corrected. Cubes without valid `from`/`to` are skipped and reported.
+- Cube-relative texture ops (`cube` + `face`) are clipped to their face, so they never bleed into neighbouring faces. `face` can also be `"all"` or a list.
+- Auto UV packing places tall cubes first. If a fixed `texture_size` is too small, its height is raised (with a warning) instead of letting cubes fall off the texture.
+- Unknown cube/bone names list the known names. Animation keyframes are sorted by time and the animation length is extended if keyframes go past it.

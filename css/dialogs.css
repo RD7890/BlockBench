@@ -2881,4 +2881,47 @@
 	#tab_overview_grid > li label {
 		cursor: inherit;
 	}
+
+	/*AI Builder*/
+	dialog#ai_builder textarea {
+		font-family: var(--font-code);
+		font-size: 12px;
+		line-height: 1.4;
+		white-space: pre-wrap;
+		word-break: break-all;
+		min-height: 120px;
+		resize: vertical;
+	}
+	dialog#ai_builder .ai_builder_status {
+		margin-top: 6px;
+		padding: 4px 6px;
+		max-height: 26vh;
+		overflow-y: auto;
+		font-size: 0.92em;
+		-webkit-user-select: text;
+		user-select: text;
+	}
+	dialog#ai_builder .ai_builder_status_line {
+		padding: 1px 0;
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+	dialog#ai_builder .ai_builder_status_line.error {
+		color: var(--color-error);
+	}
+	dialog#ai_builder .ai_builder_status_line.warning {
+		color: var(--color-warning);
+	}
+	dialog#ai_builder .ai_builder_status_line.ok {
+		color: var(--color-confirm);
+	}
+	dialog#ai_builder .ai_builder_status_line.subtle {
+		color: var(--color-subtle_text);
+	}
+	@media (max-width: 720px) {
+		dialog#ai_builder div.dialog_form_buttons button {
+			min-height: 38px;
+			padding: 6px 10px;
+		}
+	}
 }
