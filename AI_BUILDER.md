@@ -7,6 +7,8 @@ Pasting a normal `.bbmodel` JSON also works.
 
 - **Paste**: reads the clipboard into the box. If the browser blocks clipboard access, long-press the box and choose Paste.
 - **Paste & Build**: paste and build in one tap.
+- **Upload JSON File**: opens a file picker (.json, .bbmodel, .txt) and loads the file into the box. Use it for large specs that are too long to paste.
+- **Upload & Build**: upload and build in one tap.
 - **Clear**: empties the box. The last text is restored when the dialog is opened again.
 - **Check**: validates without building. The status area below the box also updates live while you type.
 - **Copy Problems for AI**: copies every error/warning as a ready-made message. Paste it to your AI so it fixes its own JSON.

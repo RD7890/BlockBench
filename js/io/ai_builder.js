@@ -987,7 +987,7 @@ function openAIBuilderDialog() {
 	function renderStatus(analysis) {
 		status.innerHTML = '';
 		if (!analysis) {
-			addLine('Paste the JSON, then tap Build. Use "Copy AI Prompt" to teach your AI the format.', 'subtle');
+			addLine('Paste the JSON or upload a .json file, then tap Build. Use "Copy AI Prompt" to teach your AI the format.', 'subtle');
 			return;
 		}
 		if (!analysis.ok) {
@@ -1036,6 +1036,25 @@ function openAIBuilderDialog() {
 		refresh();
 		if (and_build) dialog.confirm();
 	}
+	function uploadFile(and_build) {
+		Blockbench.import({
+			resource_id: 'ai_builder',
+			extensions: ['json', 'bbmodel', 'txt'],
+			type: 'JSON model spec',
+			readtype: 'text',
+		}, files => {
+			let file = files && files[0];
+			let text = file ? String(file.content || '') : '';
+			if (!text.trim()) {
+				Blockbench.showQuickMessage('The file is empty', 2000);
+				return;
+			}
+			dialog.setFormValues({spec: text}, false);
+			refresh();
+			Blockbench.showQuickMessage('Loaded ' + (file.name || 'file') + ' (' + Math.round(text.length / 1024) + ' KB)', 2500);
+			if (and_build) dialog.confirm();
+		});
+	}
 	function copyIssues() {
 		let text = getText();
 		if (!text.trim()) {
@@ -1069,6 +1088,13 @@ function openAIBuilderDialog() {
 						dialog.setFormValues({spec: ''}, false);
 						refresh();
 					}
+				}
+			},
+			upload_tools: {
+				type: 'buttons',
+				buttons: ['Upload JSON File', 'Upload & Build'],
+				click(index) {
+					uploadFile(index == 1);
 				}
 			},
 			spec: {
