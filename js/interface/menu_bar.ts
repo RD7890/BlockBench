@@ -619,6 +619,7 @@ export const MenuBar = {
 			new MenuSeparator('about'),
 			{name: 'menu.help.developer', id: 'developer', icon: 'fas.fa-wrench', children: [
 				'reload_plugins',
+				'export_plugin_sources',
 				{name: 'menu.help.plugin_documentation', id: 'plugin_documentation', icon: 'fa-book', click: () => {
 					Blockbench.openLink('https://www.blockbench.net/wiki/docs/plugin');
 				}},

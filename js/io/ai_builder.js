@@ -1070,6 +1070,35 @@ function openAIBuilderDialog() {
 		Blockbench.showQuickMessage('Problems copied. Paste them to your AI so it can fix the JSON.', 3000);
 	}
 
+	function buildAs(format_id, export_pack) {
+		let text = getText();
+		let analysis = analyzeAISpec(text);
+		if (!analysis.ok) {
+			renderStatus(analysis);
+			return;
+		}
+		try {
+			let result = loadAISpec(text);
+			let format = Formats[format_id];
+			if (!format) throw new Error('Format not available: ' + format_id);
+			format.convertTo();
+			if (format_id == 'bedrock') {
+				Project.geometry_name = String(Project.name || 'model').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'model';
+			}
+			dialog.hide();
+			if (export_pack && window.exportBedrockPack) {
+				setTimeout(() => window.exportBedrockPack(), 300);
+			} else if (format_id == 'optifine_entity') {
+				Blockbench.showQuickMessage('Built as OptiFine entity model. Name the entity (e.g. chicken), then File > Export > Export OptiFine Full Model.', 5000);
+			} else {
+				Blockbench.showQuickMessage('Built as Bedrock entity. Use File > Export > Export Bedrock Entity Pack.' + (result.warnings.length ? ' (' + result.warnings.length + ' notes, tap Check)' : ''), 4500);
+			}
+		} catch (err) {
+			console.error(err);
+			renderStatus({ok: false, errors: [String(err && err.message || err)]});
+		}
+	}
+
 	dialog = new Dialog({
 		id: 'ai_builder',
 		title: 'AI Builder',
@@ -1115,6 +1144,15 @@ function openAIBuilderDialog() {
 						Clipbench.setText(AI_PROMPT);
 						Blockbench.showQuickMessage('AI prompt copied. Paste it into your AI chat, then describe the model.', 3500);
 					}
+				}
+			},
+			entity_tools: {
+				type: 'buttons',
+				buttons: ['Build Bedrock Entity', 'Build & Export Bedrock Pack', 'Build Java (OptiFine) Model'],
+				click(index) {
+					if (index == 0) buildAs('bedrock', false);
+					if (index == 1) buildAs('bedrock', true);
+					if (index == 2) buildAs('optifine_entity', false);
 				}
 			},
 		},

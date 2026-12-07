@@ -16,8 +16,10 @@ function exportBedrockPack() {
 		Blockbench.showQuickMessage('Convert the project to Bedrock Entity first', 2500);
 		return;
 	}
-	if (!Project.geometry_name || Project.geometry_name == 'unknown') {
-		Project.geometry_name = String(Project.name || 'model').replace(/^geometry\./, '');
+	if (!Project.geometry_name || Project.geometry_name == 'unknown' || /[^\w.]/.test(Project.geometry_name)) {
+		// identifiers may only contain letters, digits, _ and .
+		Project.geometry_name = String(Project.geometry_name && Project.geometry_name != 'unknown' ? Project.geometry_name : (Project.name || 'model'))
+			.replace(/^geometry\./, '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'model';
 	}
 	const geo_name = Project.geometry_name;
 	const id = String(geo_name).toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'model';
@@ -156,3 +158,5 @@ BARS.defineActions(function() {
 		}
 	});
 });
+
+window.exportBedrockPack = exportBedrockPack;

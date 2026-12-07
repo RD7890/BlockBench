@@ -1394,7 +1394,6 @@ BARS.defineActions(function() {
 						let model = Codecs.project.compile({raw: true});
 						setupProject(Format)
 						Codecs.project.parse(model, '');
-						if (Project.name) Project.name += ' - Converted';
 						Texture.all.find(t => t.uuid == selected_texture_uuid)?.select();
 					}
 					

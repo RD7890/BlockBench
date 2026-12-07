@@ -82,3 +82,10 @@ Also accepted: a top-level array of cubes, a wrapper key around the real spec (`
 - Cube-relative texture ops (`cube` + `face`) are clipped to their face, so they never bleed into neighbouring faces. `face` can also be `"all"` or a list.
 - Auto UV packing places tall cubes first. If a fixed `texture_size` is too small, its height is raised (with a warning) instead of letting cubes fall off the texture.
 - Unknown cube/bone names list the known names. Animation keyframes are sorted by time and the animation length is extended if keyframes go past it.
+
+## Entity buttons
+
+- **Build Bedrock Entity**: builds the spec and converts the project to Bedrock Entity (geometry name is set to a clean lowercase id, the project keeps its name).
+- **Build & Export Bedrock Pack**: same, then saves a zip with RP/ (geometry, texture, animations, client entity, render controller) and BP/ (behavior entity) plus manifests. Summon with `/summon custom:<name>`.
+- **Build Java (OptiFine) Model**: converts to the OptiFine entity format. Java Edition cannot add new entities without a mod, so this re-models an existing mob (set the entity name, e.g. `chicken`) and needs OptiFine.
+- File > Export > **Export Bedrock Entity Pack** does the pack export for any Bedrock Entity project.

@@ -10,6 +10,7 @@ import { Filesystem } from "./file_system";
 import { app, fs, getPluginPermissions, getPluginScopedRequire, https, revokePluginPermissions } from "./native_apis";
 import { Panels } from "./interface/panels";
 import VersionUtil from './util/version_util'
+import { JSZip } from './lib/libs'
 import { ModelLoader } from "./io/model_loader";
 import { markerColors } from "./marker_colors";
 
@@ -762,6 +763,45 @@ export class Plugin {
 
 		return this;
 	}
+	#source_code: string | null = null;
+	/**
+	 * Get the JavaScript source of this plugin (from the loaded code, the cache, the repository or the plugins folder)
+	 */
+	async getSourceCode(): Promise<string | null> {
+		if (this.#source_code) return this.#source_code;
+		try {
+			let cached = await Plugins.source_cache.get(this.id);
+			if (typeof cached == 'string' && cached.length) return cached;
+		} catch (err) {}
+		let path = Plugins.path + this.id + '.js';
+		if (!isApp && this.new_repository_format) path = `${Plugins.path}${this.id}/${this.id}.js`;
+		try {
+			if (path.startsWith('https')) {
+				let response = await fetch(path, {cache: 'no-store'});
+				if (response.ok) return await response.text();
+			} else if (isApp && fs.existsSync(path)) {
+				return fs.readFileSync(path, {encoding: 'utf-8'});
+			} else if (isApp && this.path && fs.existsSync(this.path)) {
+				return fs.readFileSync(this.path, {encoding: 'utf-8'});
+			}
+		} catch (err) {
+			console.error(err);
+		}
+		return null;
+	}
+	async exportSource() {
+		let content = await this.getSourceCode();
+		if (!content) {
+			Blockbench.showQuickMessage('Could not read the source of ' + this.title, 3000);
+			return;
+		}
+		Blockbench.export({
+			type: 'JavaScript Plugin',
+			extensions: ['js'],
+			name: this.id,
+			content: content,
+		});
+	}
 	async #runCachedFile(path: string) {
 		let cached = await Plugins.source_cache.get(this.id);
 		if (cached) {
@@ -805,6 +845,7 @@ export class Plugin {
 		if (typeof code != 'string' || code.length < 20) {
 			throw `Issue loading plugin "${this.id}": Plugin file empty`;
 		}
+		this.#source_code = code;
 		try {
 			const func = new Function('requireNativeModule', 'require', code + `\n//# sourceURL=PLUGINS/(Plugin):${this.id}.js`);
 			const scoped_require = isApp ? getPluginScopedRequire(this) : undefined;
@@ -1054,6 +1095,14 @@ export class Plugin {
 				let revoked = revokePluginPermissions(plugin);
 				Blockbench.showQuickMessage(`Revoked ${revoked.length} permissions. Restart to apply`, 2000);
 				plugin.getPluginDetails(true);
+			}
+		},
+		{
+			name: 'Export source code',
+			icon: 'code',
+			condition: plugin => plugin.installed,
+			click(plugin) {
+				plugin.exportSource();
 			}
 		},
 		new MenuSeparator('developer'),
@@ -1879,6 +1928,10 @@ BARS.defineActions(function() {
 									<i class="material-icons icon">refresh</i>
 									<span>${tl('dialog.plugins.reload')}</span>
 								</button>
+								<button type="button" @click="selected_plugin.exportSource()" v-if="selected_plugin.installed">
+									<i class="material-icons icon">code</i>
+									<span>Export source</span>
+								</button>
 								<button type="button" class="" @click="selected_plugin.uninstall()" v-if="selected_plugin.installed">
 									<i class="material-icons icon">delete</i>
 									<span>${tl('dialog.plugins.uninstall')}</span>
@@ -2111,6 +2164,37 @@ BARS.defineActions(function() {
 			$('dialog#plugins #plugin_search_bar input').trigger('focus')
 		}
 	})
+	new Action('export_plugin_sources', {
+		name: 'Export All Plugin Sources',
+		description: 'Save the source code of all installed plugins as a zip',
+		icon: 'archive',
+		category: 'blockbench',
+		async click() {
+			let archive = new JSZip();
+			let count = 0;
+			for (let plugin of Plugins.all) {
+				if (!plugin.installed) continue;
+				let code = await plugin.getSourceCode();
+				if (code) {
+					archive.file(plugin.id + '.js', code);
+					count++;
+				}
+			}
+			if (!count) {
+				Blockbench.showQuickMessage('No installed plugin sources found', 2500);
+				return;
+			}
+			archive.generateAsync({type: 'blob'}).then(content => {
+				Blockbench.export({
+					type: 'Zip Archive',
+					extensions: ['zip'],
+					name: 'plugin_sources',
+					content: content,
+					savetype: 'zip'
+				}, () => Blockbench.showQuickMessage('Exported ' + count + ' plugin source' + (count == 1 ? '' : 's'), 2500));
+			});
+		}
+	});
 	new Action('reload_plugins', {
 		icon: 'sync',
 		category: 'blockbench',
